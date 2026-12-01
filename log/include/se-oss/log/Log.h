@@ -31,8 +31,8 @@ struct FormatChecked
 /**
  * Lets the compiler check a log format string against its arguments, like a printf call (GCC and Clang, -Wformat).
  *
- * Used only in an unevaluated operand by LOG_INTERNAL_CHECK_FORMAT: it is never called, its arguments are never
- * evaluated and no code is generated.
+ * Called only in a dead branch by LOG_INTERNAL_CHECK_FORMAT: it is never executed, its arguments are never evaluated
+ * and no code is generated.
  *
  * @param format The printf format string.
  * @return An empty FormatChecked.
@@ -58,7 +58,14 @@ inline FormatChecked checkFormat(const char* /*format*/, ...)
  * -Werror). The arguments are not evaluated. Without it (the default), nothing is checked.
  */
 #ifdef SE_OSS_LOG_CHECK_PRINTF_FORMAT
-#define LOG_INTERNAL_CHECK_FORMAT(...) static_cast<void>(sizeof(se_oss::log_detail::checkFormat(__VA_ARGS__)))
+// Not in an unevaluated operand (sizeof): GCC skips format checks there. The dead branch is never executed and
+// generates no code.
+#define LOG_INTERNAL_CHECK_FORMAT(...)                                             \
+    do {                                                                           \
+        if (false) {                                                               \
+            static_cast<void>(se_oss::log_detail::checkFormat(__VA_ARGS__));       \
+        }                                                                          \
+    } while (false)
 #else
 #define LOG_INTERNAL_CHECK_FORMAT(...) static_cast<void>(0)
 #endif
