@@ -14,6 +14,7 @@ option(SE_OSS_SUPPORT_CBOR "Load support for CBOR binary encoding and decoding" 
 option(SE_OSS_EXAMPLES "Compile se-oss examples" OFF)
 option(SE_OSS_TESTS "Compile se-oss tests" OFF)
 option(SE_OSS_BENCHMARKS "Compile se-oss benchmarks" OFF)
+set(SE_OSS_WARNING_FLAGS "" CACHE STRING "Compiler warning flags for the se-oss targets, not for the fetched dependencies")
 
 # set component features
 # note: these can be overridden by the parent project by forcing the variables
@@ -23,6 +24,10 @@ set(SE_OSS_LOG_TESTS ${SE_OSS_TESTS} CACHE BOOL "")
 set(SE_OSS_LOG_BENCHMARKS ${SE_OSS_BENCHMARKS} CACHE BOOL "")
 
 add_subdirectory(lib)
+
+# After lib, so that the warning flags apply to the se-oss targets only and not to the dependencies fetched there
+separate_arguments(SE_OSS_WARNING_OPTIONS UNIX_COMMAND "${SE_OSS_WARNING_FLAGS}")
+add_compile_options(${SE_OSS_WARNING_OPTIONS})
 
 if (${SE_OSS_TESTS})
     enable_testing()

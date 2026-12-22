@@ -26,3 +26,14 @@ if (${SE_OSS_TESTS})
     )
     FetchContent_MakeAvailable(googletest)
 endif ()
+
+if (${SE_OSS_LOG_BENCHMARKS})
+    set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+    set(BENCHMARK_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+    FetchContent_Declare(
+            benchmark
+            GIT_REPOSITORY https://github.com/google/benchmark.git
+            GIT_TAG v1.9.4
+    )
+    FetchContent_MakeAvailable(benchmark)
+endif ()

@@ -2,14 +2,7 @@
 # Licensed under the MIT License, see LICENSE.MIT in the se-oss project root for full terms.
 # SPDX-License-Identifier: MIT
 
-set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
-set(BENCHMARK_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
-FetchContent_Declare(
-        benchmark
-        GIT_REPOSITORY https://github.com/google/benchmark.git
-        GIT_TAG v1.9.4
-)
-FetchContent_MakeAvailable(benchmark)
+# Google Benchmark is fetched in lib/CMakeLists.txt, with the other dependencies.
 
 # The benchmarks bring their own log configuration (deferred logging, see conf/UserLogConf.h) unless
 # the build already has one, e.g. from the examples. The formatter variants further down rely on

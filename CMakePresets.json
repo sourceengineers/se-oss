@@ -24,10 +24,8 @@
                 "CMAKE_CXX_FLAGS_DEBUG": "-O0 -g3",
                 "CMAKE_C_FLAGS_RELEASE": "-O2 -g",
                 "CMAKE_CXX_FLAGS_RELEASE": "-O2 -g",
-                "SE_OSS_COMPONENT_LOG": "ON"
-            },
-            "environment": {
-                "COMMON_COMPILER_FLAGS": "-Wall -Wextra -Wpedantic"
+                "SE_OSS_COMPONENT_LOG": "ON",
+                "SE_OSS_WARNING_FLAGS": "-Werror -Wall -Wextra -Wshadow -Wfloat-conversion -Wunused-parameter -Wsign-conversion -pedantic"
             }
         },
         {

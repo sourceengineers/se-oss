@@ -27,6 +27,10 @@ if (${SE_OSS_LOG_EXAMPLE_DEFERRED})
     target_compile_definitions(example_log_cbor_string_replacement PUBLIC FORMAT_CBOR_REPLACE_STRINGS)
     # compiles the format check together with the string replacement
     target_compile_definitions(example_log_cbor_string_replacement PRIVATE SE_OSS_LOG_CHECK_PRINTF_FORMAT)
+    # With string replacement, LOG_MESSAGE takes the format as a named macro parameter, so a message without arguments
+    # leaves "..." empty. Before C++20 that is a GNU extension, which gcc reports with -pedantic and offers no separate
+    # flag for (clang: -Wno-gnu-zero-variadic-macro-arguments on se_oss_log).
+    target_compile_options(example_log_cbor_string_replacement PRIVATE $<$<CXX_COMPILER_ID:GNU>:-Wno-pedantic>)
     target_link_libraries(example_log_cbor_string_replacement PRIVATE se_oss::log)
     include(../cmake/resource_database.cmake)
     se_create_resource_database(TARGET example_log_cbor_string_replacement)
