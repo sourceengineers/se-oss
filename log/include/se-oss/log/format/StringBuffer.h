@@ -86,7 +86,7 @@ public:
     template<TimeFormat TS>
     std::enable_if_t<TS == TimeFormat::DECIMAL> appendTime(uint64_t timestamp)
     {
-        append("%llu ", static_cast<unsigned long long>(timestamp));
+        append("%" PRIu64 " ", timestamp);
     }
 
     template<TimeFormat TS>
@@ -106,13 +106,13 @@ public:
         if (timestamp >= TIMESTAMP_WRAP_VALUE) {
             timestamp = timestamp % TIMESTAMP_WRAP_VALUE;
         }
-        append("%010llu ", static_cast<unsigned long long>(timestamp));
+        append("%010" PRIu64 " ", timestamp);
     }
 
     template<TimeFormat TS>
     std::enable_if_t<TS == TimeFormat::HEX> appendTime(uint64_t timestamp)
     {
-        append("%llX ", static_cast<unsigned long long>(timestamp));
+        append("%" PRIX64 " ", timestamp);
     }
 
     template<TimeFormat TS>
