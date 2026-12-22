@@ -15,6 +15,9 @@ if (${SE_OSS_SUPPORT_CBOR})
             GIT_TAG v7.0 # need to use main, because cmake version is no release yet
     )
     FetchContent_MakeAvailable(tinycbor)
+
+    # disable warnings from third-party code
+    target_compile_options(tinycbor PRIVATE -w)
 endif ()
 
 if (${SE_OSS_TESTS})
@@ -25,4 +28,25 @@ if (${SE_OSS_TESTS})
             GIT_TAG        v1.17.0
     )
     FetchContent_MakeAvailable(googletest)
+
+    # disable warnings from third-party code
+    foreach (TARGET gtest gtest_main gmock gmock_main)
+        target_compile_options(${TARGET} PRIVATE -w)
+    endforeach ()
+endif ()
+
+if (${SE_OSS_LOG_BENCHMARKS})
+    set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+    set(BENCHMARK_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+    FetchContent_Declare(
+            benchmark
+            GIT_REPOSITORY https://github.com/google/benchmark.git
+            GIT_TAG v1.9.4
+    )
+    FetchContent_MakeAvailable(benchmark)
+
+    # disable warnings from third-party code
+    foreach (TARGET benchmark benchmark_main)
+        target_compile_options(${TARGET} PRIVATE -w)
+    endforeach ()
 endif ()

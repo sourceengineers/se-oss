@@ -111,7 +111,10 @@ enum class TimeFormat : uint8_t
     HEX_8,
     //! Timestamp in human-readable date time format, e.g., 2026-01-20T09:52:11.209Z. Note: Assumes that the timestamp
     //! is in microseconds since epoch.
-    ISO8601
+    ISO8601,
+    //! Timestamp formatted with a custom strftime format string, for custom formatters:
+    //! StringBuffer::appendTime<TimeFormat::CUSTOM>(format, timestampMilliseconds). Not supported by PrintfFormatter.
+    CUSTOM
 };
 
 /**

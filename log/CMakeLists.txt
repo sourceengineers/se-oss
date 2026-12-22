@@ -72,6 +72,14 @@ if (${SE_OSS_SUPPORT_CBOR})
     )
 endif ()
 
+# The LOG_* macros use ", ##__VA_ARGS__" (GNU extension), which clang reports with -pedantic. PUBLIC, so that it also
+# applies to every file that expands a LOG_* macro.
+target_compile_options(
+        se_oss_log
+        PUBLIC
+        $<$<CXX_COMPILER_ID:Clang,AppleClang,TIClang>:-Wno-gnu-zero-variadic-macro-arguments>
+)
+
 add_library(se_oss::log ALIAS se_oss_log)
 
 # test support for projects using the logger when SE_OSS_LOG_TESTS is enabled

@@ -22,7 +22,7 @@ public:
     LogFilter& operator=(const LogFilter&) = delete;
     LogFilter& operator=(LogFilter&&) = delete;
 
-    [[nodiscard]] bool passesFilter(const LogMetadata& metadata) const
+    bool passesFilter(const LogMetadata& metadata) const
     {
         // OFF disables logging: a message logged at OFF never passes, whatever the filter level
         if (metadata.level == LogLevel::OFF) {

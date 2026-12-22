@@ -93,7 +93,7 @@ private:
         cbor_encode_uint(&encoder, toUint(CborLogKeys::VALUES));
         cbor_encoder_create_array(&encoder, &arrayEncoder, nValues);
         // Workaround for missing fold expression in C++14
-        std::array<CborError, sizeof...(Values)> errors[] {(encodeValue(arrayEncoder, values))...};
+        std::array<CborError, sizeof...(Values)> errors {{encodeValue(arrayEncoder, values)...}};
         (void)errors;
         cbor_encoder_close_container(&encoder, &arrayEncoder);
     }

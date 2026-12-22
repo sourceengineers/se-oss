@@ -22,7 +22,7 @@ add_executable(
         BufferSinkTest.cpp
         CapturingLoggerTest.cpp
         CapturingLogSinkTest.cpp
-        CborFormatterTest.cpp
+        $<$<BOOL:${SE_OSS_SUPPORT_CBOR}>:CborFormatterTest.cpp>
         ConsoleWriterTest.cpp
         FilteredSinkTest.cpp
         ImmediateBufferTest.cpp
@@ -34,6 +34,7 @@ add_executable(
         LogRegistryTest.cpp
         NullSinkTest.cpp
         PrintfFormatterTest.cpp
+        ResourceDatabaseTest.cpp
         StringBufferTest.cpp
         TypesTest.cpp
 )

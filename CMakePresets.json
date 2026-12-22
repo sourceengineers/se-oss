@@ -24,10 +24,12 @@
                 "CMAKE_CXX_FLAGS_DEBUG": "-O0 -g3",
                 "CMAKE_C_FLAGS_RELEASE": "-O2 -g",
                 "CMAKE_CXX_FLAGS_RELEASE": "-O2 -g",
+                "CMAKE_C_FLAGS": "$env{COMMON_COMPILER_FLAGS}",
+                "CMAKE_CXX_FLAGS": "$env{COMMON_COMPILER_FLAGS}",
                 "SE_OSS_COMPONENT_LOG": "ON"
             },
             "environment": {
-                "COMMON_COMPILER_FLAGS": "-Wall -Wextra -Wpedantic"
+                "COMMON_COMPILER_FLAGS": "-Werror -Wall -Wextra -Wshadow -Wfloat-conversion -Wunused-parameter -Wsign-conversion -pedantic"
             }
         },
         {
@@ -78,8 +80,8 @@
                 "SE_OSS_SUPPORT_CBOR": "ON",
                 "CMAKE_BUILD_TYPE": "Debug",
                 "TESTING": "ON",
-                "CMAKE_CXX_FLAGS": "--coverage",
-                "CMAKE_C_FLAGS": "--coverage"
+                "CMAKE_CXX_FLAGS": "$env{COMMON_COMPILER_FLAGS} --coverage -fprofile-update=atomic",
+                "CMAKE_C_FLAGS": "$env{COMMON_COMPILER_FLAGS} --coverage -fprofile-update=atomic"
             }
         }
     ],

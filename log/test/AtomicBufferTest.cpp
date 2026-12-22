@@ -6,6 +6,7 @@
 
 #include "se-oss/log/sink/ILogSink.h"
 
+#include <chrono>
 #include <cstring>
 #include <thread>
 
@@ -383,6 +384,105 @@ TEST_F(AtomicBufferTest, ConcurrentVariableChunkSizesPreserveByteSequence)
     EXPECT_EQ(mismatches, 0U);
     EXPECT_EQ(overReads, 0U);
     EXPECT_EQ(consumed, numberOfBytes);
+    EXPECT_EQ(buffer.size(), 0U);
+}
+
+TEST_F(AtomicBufferTest, ConcurrentWrappingCommits_QueriesGiveUpWithZero)
+{
+    // The consumer never drains the buffer and the producer never fills it, so a consistent snapshot always reports
+    // data and space. A zero can only come from the bounded retries giving up, which happens when the consumer
+    // queries while the producer is in the middle of a wrapping commit. With one byte writes to a small buffer the
+    // producer wraps often, so the test runs until both queries have given up at least once.
+    if (std::thread::hardware_concurrency() < 2U) {
+        // On a single core the producer is practically never preempted in the middle of a commit.
+        GTEST_SKIP() << "Requires the producer and the consumer to run in parallel";
+    }
+    AtomicBuffer<4> buffer;
+    std::atomic<bool> sizeGaveUp {false};
+    std::atomic<bool> freeGaveUp {false};
+    std::atomic<bool> finished {false};
+
+    auto writeRegion = buffer.reserveWrite(2U);
+    ASSERT_NE(writeRegion.data, nullptr);
+    buffer.commitWrite(writeRegion.size);
+
+    std::thread consumer([&]() {
+        while (!finished.load()) {
+            // Only the consumer moves the reader, so the size can only have grown since this snapshot.
+            auto size = buffer.size();
+            if (size == 0U) {
+                sizeGaveUp.store(true);
+            }
+            if (buffer.free() == 0U) {
+                freeGaveUp.store(true);
+            }
+            if (size < 2U) {
+                continue;
+            }
+            auto region = buffer.acquireRead();
+            if (region.data != nullptr) {
+                buffer.consumeRead(1U);
+            }
+        }
+    });
+
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+    while ((!sizeGaveUp.load() || !freeGaveUp.load()) && std::chrono::steady_clock::now() < deadline) {
+        // Only the producer moves the writer, so the size can only have shrunk since this snapshot.
+        auto size = buffer.size();
+        if (size == 0U || size + 2U > buffer.capacity()) {
+            continue;
+        }
+        auto region = buffer.reserveWrite(1U);
+        if (region.data != nullptr) {
+            buffer.commitWrite(region.size);
+        }
+    }
+    finished.store(true);
+    consumer.join();
+
+    EXPECT_TRUE(sizeGaveUp.load());
+    EXPECT_TRUE(freeGaveUp.load());
+    EXPECT_GE(buffer.size(), 1U);
+    EXPECT_GE(buffer.free(), 1U);
+}
+
+TEST_F(AtomicBufferTest, ConcurrentProducerSideQueriesStayWithinCapacity)
+{
+    // The producer queries size() and free() while the consumer advances the reader byte by byte, so the reader
+    // regularly moves in the middle of a snapshot. Such snapshots must be retried and never exceed the capacity.
+    constexpr std::size_t numberOfBytes {500000U};
+    AtomicBuffer<16> buffer;
+    bool invalidReportedSize {false};
+
+    std::thread consumer([&]() {
+        std::size_t consumed {0U};
+        while (consumed < numberOfBytes) {
+            auto region = buffer.acquireRead();
+            if (region.data == nullptr) {
+                std::this_thread::yield();
+                continue;
+            }
+            buffer.consumeRead(1U);
+            ++consumed;
+        }
+    });
+
+    std::size_t produced {0U};
+    while (produced < numberOfBytes) {
+        if (buffer.size() > buffer.capacity() || buffer.free() > buffer.capacity()) {
+            invalidReportedSize = true;
+        }
+        auto region = buffer.reserveWrite(1U);
+        if (region.data == nullptr) {
+            continue;
+        }
+        buffer.commitWrite(region.size);
+        ++produced;
+    }
+    consumer.join();
+
+    EXPECT_FALSE(invalidReportedSize);
     EXPECT_EQ(buffer.size(), 0U);
 }
 

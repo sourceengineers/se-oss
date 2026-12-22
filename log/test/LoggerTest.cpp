@@ -117,3 +117,17 @@ TEST_F(LoggerTest, Log_FormatterReturnsZero_NoHeader)
     EXPECT_CALL(_sink, write(_, _, _)).Times(AtLeast(0));
     logger.log(LogLevel::INFO, static_cast<const char*>(nullptr));
 }
+
+TEST_F(LoggerTest, Log_FromSinkWrite_IsDropped)
+{
+    // In immediate mode the buffer still holds the message the sink is writing, so a message logged from within the
+    // sink gets no reservation and is dropped.
+    Logger logger(*_context);
+    EXPECT_CALL(_sink, write(_, _, _)).WillOnce([&logger](const LogMetadata&, const void*, std::size_t) {
+        logger.log(LogLevel::INFO, "nested");
+    });
+
+    logger.log(LogLevel::INFO, "outer");
+
+    EXPECT_EQ(logger.statistics().droppedMessages, 1U);
+}
