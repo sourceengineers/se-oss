@@ -130,15 +130,21 @@ public:
     std::enable_if_t<TS == TimeFormat::ISO8601> appendTime(uint64_t timestamp)
     {
         static constexpr std::uint64_t MICROSECONDS_PER_MILLISECOND {1000ULL};
-        appendTime<TS>("%Y-%m-%dT%H:%M:%S", timestamp / MICROSECONDS_PER_MILLISECOND);
+        appendTime<TimeFormat::CUSTOM_WITH_TIME>("%Y-%m-%dT%H:%M:%S", timestamp / MICROSECONDS_PER_MILLISECOND);
     }
 
     /**
-     * Only instantiated for ISO8601: the POSIX gmtime_r is not available on every target (e.g. TI ARM clang). TTime
-     * makes the gmtime_r call dependent, so it is only looked up when the function is instantiated.
+     * Appends the timestamp formatted with a strftime format string, followed by the milliseconds.
+     *
+     * Only instantiated for CUSTOM_WITH_TIME (also used by ISO8601): the POSIX gmtime_r is not available on every
+     * target (e.g. TI ARM clang). TTime makes the gmtime_r call dependent, so it is only looked up when the function
+     * is instantiated.
+     *
+     * @param format strftime format string
+     * @param timestampMilliseconds Timestamp assumed to be milliseconds since epoch
      */
     template<TimeFormat TS, typename TTime = time_t>
-    std::enable_if_t<TS == TimeFormat::ISO8601> appendTime(const char* format, uint64_t timestampMilliseconds)
+    std::enable_if_t<TS == TimeFormat::CUSTOM_WITH_TIME> appendTime(const char* format, uint64_t timestampMilliseconds)
     {
         static constexpr std::uint64_t MILLISECONDS_PER_SECOND {1000ULL};
         if (format == nullptr || !_valid) {

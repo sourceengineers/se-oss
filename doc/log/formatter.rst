@@ -216,7 +216,7 @@ Then select your formatter class in the log configuration.
         )
         {
             LogStringBuffer string {buffer, bufferSize};
-            string.appendTime("%y%m%dT%H%M%S", record.timestamp);
+            string.appendTime<TimeFormat::CUSTOM_WITH_TIME>("%y%m%dT%H%M%S", record.timestamp);
             string.append("| %s | ", toString(record.metadata.level));
             string.append("%s | ", record.loggerName);
             string.append(formatString, std::forward<const Values>(values)...);
