@@ -113,9 +113,8 @@ enum class TimeFormat : uint8_t
     //! is in microseconds since epoch.
     ISO8601,
     //! Timestamp formatted with a custom strftime format string, for custom formatters:
-    //! StringBuffer::appendTime<TimeFormat::CUSTOM_WITH_TIME>(format, timestampMilliseconds). Not supported by
-    //! PrintfFormatter.
-    CUSTOM_WITH_TIME
+    //! StringBuffer::appendTime<TimeFormat::CUSTOM>(format, timestampMilliseconds). Not supported by PrintfFormatter.
+    CUSTOM
 };
 
 /**
