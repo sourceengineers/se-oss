@@ -78,8 +78,8 @@
                 "SE_OSS_SUPPORT_CBOR": "ON",
                 "CMAKE_BUILD_TYPE": "Debug",
                 "TESTING": "ON",
-                "CMAKE_CXX_FLAGS": "--coverage",
-                "CMAKE_C_FLAGS": "--coverage"
+                "CMAKE_CXX_FLAGS": "--coverage -fprofile-update=atomic",
+                "CMAKE_C_FLAGS": "--coverage -fprofile-update=atomic"
             }
         }
     ],
