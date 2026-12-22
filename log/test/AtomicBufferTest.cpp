@@ -440,3 +440,47 @@ TEST_F(AtomicBufferTest, ConcurrentProducerConsumerPreservesByteSequence)
     EXPECT_EQ(consumed, numberOfBytes);
     EXPECT_EQ(buffer.size(), 0U);
 }
+
+TEST_F(AtomicBufferTest, ConcurrentConsumer_ProducerSeesValidSizes)
+{
+    // The producer queries size() and free() while the consumer moves the reader, so the snapshot has to retry when
+    // the reader changes between its two loads.
+    constexpr std::size_t numberOfBytes {500000U};
+    AtomicBuffer<127> buffer;
+    std::atomic<bool> producerFinished {false};
+    std::atomic<bool> invalidReportedSize {false};
+
+    std::thread consumer([&]() {
+        std::size_t consumed {0U};
+        while (!producerFinished.load() || consumed < numberOfBytes) {
+            auto region = buffer.acquireRead();
+            if (region.data == nullptr) {
+                std::this_thread::yield();
+                continue;
+            }
+            auto bytesToConsume = std::min<std::size_t>(1U, region.size);
+            buffer.consumeRead(bytesToConsume);
+            consumed += bytesToConsume;
+        }
+    });
+
+    std::size_t produced {0U};
+    while (produced < numberOfBytes) {
+        if (buffer.size() > buffer.capacity() || buffer.free() > buffer.capacity()) {
+            invalidReportedSize.store(true);
+        }
+        auto requested = std::min<std::size_t>(13U, numberOfBytes - produced);
+        auto region = buffer.reserveWrite(requested);
+        if (region.data == nullptr) {
+            std::this_thread::yield();
+            continue;
+        }
+        buffer.commitWrite(region.size);
+        produced += region.size;
+    }
+    producerFinished.store(true);
+    consumer.join();
+
+    EXPECT_FALSE(invalidReportedSize.load());
+    EXPECT_EQ(produced, numberOfBytes);
+}

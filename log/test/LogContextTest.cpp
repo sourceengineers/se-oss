@@ -97,6 +97,17 @@ TEST_F(LogContextTest, Statistics_EmptyCommitReleasesReservation)
     EXPECT_EQ(context.statistics().droppedMessages, 2U);
 }
 
+TEST_F(LogContextTest, Statistics_CountsCommitWithoutReservation)
+{
+    LogContext context(0, "test", _sink, *this);
+
+    // Without a reservation nothing was written, so the immediate distribution finds no message: it is dropped.
+    EXPECT_CALL(_sink, write(_, _, _)).Times(0);
+    context.commitMessage(16U);
+
+    EXPECT_EQ(context.statistics().droppedMessages, 1U);
+}
+
 TEST_F(LogContextTest, Statistics_ReturnsSnapshot)
 {
     LogContext context(0, "test", _sink, *this);
