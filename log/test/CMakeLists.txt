@@ -22,6 +22,7 @@ add_executable(
         BufferSinkTest.cpp
         CapturingLoggerTest.cpp
         CapturingLogSinkTest.cpp
+        $<$<BOOL:${SE_OSS_SUPPORT_CBOR}>:CborFormatterTest.cpp>
         ConsoleWriterTest.cpp
         FilteredSinkTest.cpp
         ImmediateBufferTest.cpp
@@ -45,10 +46,6 @@ target_link_libraries(
         GTest::gmock
         GTest::gtest_main
 )
-
-if (${SE_OSS_SUPPORT_CBOR})
-    target_sources(se_log_tests PRIVATE CborFormatterTest.cpp)
-endif ()
 
 include(GoogleTest)
 gtest_discover_tests(se_log_tests)
